@@ -1,96 +1,195 @@
-# ASF-PluginTemplate
+# MZLMarket
 
-[![GitHub sponsor](https://img.shields.io/badge/GitHub-sponsor-ea4aaa.svg?logo=github-sponsors)](https://github.com/sponsors/JustArchi)
-[![PayPal.me donate](https://img.shields.io/badge/PayPal.me-donate-00457c.svg?logo=paypal)](https://paypal.me/JustArchi)
-[![PayPal donate](https://img.shields.io/badge/PayPal-donate-00457c.svg?logo=paypal)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=HD2P2P3WGS5Y4)
-[![Revolut donate](https://img.shields.io/badge/Revolut-donate-0075eb.svg?logo=revolut)](https://pay.revolut.com/justarchi)
-[![Steam donate](https://img.shields.io/badge/Steam-donate-000000.svg?logo=steam)](https://steamcommunity.com/tradeoffer/new/?partner=46697991&token=0ix2Ruv_)
+By **mzlka** · [Telegram](https://t.me/mzlka) · [Support / Донат](https://dalink.to/mazilka)
 
-[![BTC donate](https://img.shields.io/badge/BTC-donate-f7931a.svg?logo=bitcoin)](https://www.blockchain.com/explorer/addresses/btc/3HwcgZbtoF5vSxJkNUvThVSJipKi7r5EqU)
-[![ETH donate](https://img.shields.io/badge/ETH-donate-3c3c3d.svg?logo=ethereum)](https://www.blockchain.com/explorer/addresses/eth/0xA1F7Ba62C5a3A8b93Fe6656936192432F328a366)
-[![LTC donate](https://img.shields.io/badge/LTC-donate-a6a9aa.svg?logo=litecoin)](https://live.blockcypher.com/ltc/address/MJCeBEZUsNgDhRhqbLFfPiDcf7CSrdvmZ3)
-[![USDC donate](https://img.shields.io/badge/USDC-donate-2775ca.svg?logo=cashapp)](https://etherscan.io/address/0xCf42D9F53F974CBd7c304eF0243CAe8e029885A8)
+[English](#english) | [Русский](#русский)
 
 ---
 
-[![Repobeats analytics image](https://repobeats.axiom.co/api/embed/4aa3ac833c7593826ac47ccfdc49c46ae27abb3d.svg "Repobeats analytics image")](https://github.com/JustArchiNET/ASF-PluginTemplate/pulse)
+## English
+
+An [ArchiSteamFarm](https://github.com/JustArchiNET/ArchiSteamFarm) plugin that sells trading cards, foil cards, profile backgrounds and other items on the Steam Community Market with a single command, priced relative to the current lowest listing.
+
+> **Status: early pre-release.** Please read [Known limitations](#known-limitations) before using it on an account you care about, and always start with `dry`.
+
+### Features
+
+- `sell` command with item types: `cards`, `foil`, `bg`, `all`
+- Price modes: below / above / equal to the lowest listing, in kopecks (cents) or percent, or a fixed price
+- Exact fee calculation (Steam fee + game fee with the minimum fee), so "1 kopeck below the lowest listing" really is 1 kopeck below, including the new minimum fees of 2025-2026
+- `dry` mode: shows what would be listed and at what price, sells nothing
+- If the bot has ASF 2FA, only market listings are confirmed automatically (never trades). Otherwise the plugin tells you to confirm the listings manually in the Steam app
+- Works with several bots at once (bot names like in other ASF commands)
+
+### Installation
+
+1. Download `MZLMarket.zip` from the [Releases](../../releases) page.
+2. Put `MZLMarket.dll` into the `plugins` folder of ASF.
+3. Restart ASF. A banner with the plugin version appears a few seconds after start.
+
+### Commands
+
+```
+sell [bot] <type> [price] [dry]
+MHELP (or MH)  - show help
+```
+
+| Type    | What is sold                               |
+|---------|--------------------------------------------|
+| `cards` | trading cards                              |
+| `foil`  | foil trading cards                         |
+| `bg`    | profile backgrounds                        |
+| `all`   | every tradable and marketable item         |
+
+| Price   | Meaning                                                   |
+|---------|-----------------------------------------------------------|
+| `-N`    | N cents (kopecks) below the lowest listing, e.g. `-1`, `-5` |
+| `+N`    | N cents (kopecks) above the lowest listing                |
+| `-N%`   | N percent below the lowest listing, e.g. `-10%`           |
+| `0`     | same as the lowest listing                                |
+| `5.50`  | fixed price, as shown on the market                       |
+
+The default price is `-1`. If `bot` is omitted, the bot that received the command is used.
+
+Examples:
+
+```
+sell cards
+sell MyBot cards -5
+sell MyBot foil -10%
+sell MyBot all 5.50 dry
+```
+
+Requires at least Master access to the bot.
+
+### How the price is calculated
+
+1. The plugin asks Steam for the lowest listing price (what the buyer pays) in the bot's wallet currency.
+2. The target price is computed from your offset (or the fixed price) and cannot go below the market minimum; if the lowest listing is already at the minimum, the item is listed at the same price.
+3. The plugin finds the largest amount you receive for which the buyer pays no more than the target, using Steam's fee rules, and lists the item with that amount.
+
+### Known limitations
+
+- **Currencies.** The minimum fee is verified only for Russian rubles (0.83 RUB, December 2026). For other currencies a minimum fee of 1 cent is assumed, which may be inaccurate. Always run `dry` first and compare with the Steam sell dialog. Reports for other currencies are welcome.
+- **Instant selling** (selling into the highest buy order) is not implemented yet.
+- **Steam rate limits** price requests. The plugin spaces them out, caches prices for 10 minutes and, if Steam answers "too many requests", waits and then stops with a message. Large inventories take time.
+- **Confirmations.** Automatic confirmation works only if the bot has ASF 2FA. Otherwise confirm in the Steam app right after listing: prices move, and a stale listing may sell below the market.
+- **Language.** Most runtime messages are in Russian for now.
+- **Compatibility.** Tested with ASF V7.0.0.12 on .NET 11, Windows x64. Plugins are compiled against a specific ASF version; if you get `MissingMethodException`, your ASF version most likely differs, please open an issue with your version.
+
+### Disclaimer
+
+Listing items on the market cannot be undone and the plugin is provided as is, use it at your own risk. This project is not affiliated with Valve or ArchiSteamFarm.
+
+### Roadmap
+
+- instant sell
+- English messages
+- fee detection from Steam for any currency
+- listing management (show, cancel, reprice)
+- price floor
+- auto-sell after farming
+
+### License
+
+Apache License 2.0, see [LICENSE.txt](LICENSE.txt).
+
+### Support
+
+Telegram: https://t.me/mzlka  
+Support the project: https://dalink.to/mazilka
 
 ---
 
-## Description
+## Русский
 
-ASF-PluginTemplate is a template repository that you can use for creating custom **[plugins](https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Plugins)** for **[ArchiSteamFarm](https://github.com/JustArchiNET/ArchiSteamFarm)**. This template has everything needed to kickstart the structure of your custom ASF plugin. Most importantly, from viewpoint of a project not related to ASF whatsoever while making use of its best practices.
+Плагин для [ArchiSteamFarm](https://github.com/JustArchiNET/ArchiSteamFarm): продаёт карточки, металлические карточки, фоны профиля и другие предметы на торговой площадке Steam одной командой, с ценой относительно текущей минимальной.
 
----
+> **Статус: ранний пре-релиз.** Прочитай [Известные ограничения](#известные-ограничения) до использования на важном аккаунте и всегда начинай с `dry`.
 
-## How to use this template
+### Возможности
 
-Simply click the "Use this template" button in the top-right of the **[main repository page](https://github.com/JustArchiNET/ASF-PluginTemplate)** in order to get started.
+- команда `sell` с типами предметов: `cards`, `foil`, `bg`, `all`
+- цена: ниже, выше или вровень с минимальным лотом (в копейках или процентах) либо фиксированная
+- точный расчёт комиссий (комиссия Steam и игры с минимальной комиссией), так что «на 1 копейку ниже» действительно на 1 копейку ниже, с учётом новых минимальных комиссий 2025-2026
+- режим `dry`: показывает, что и по какой цене было бы выставлено, ничего не продаёт
+- если у бота подключён 2FA в ASF, автоматически подтверждаются только лоты маркета (обмены никогда). Иначе плагин попросит подтвердить лоты вручную в приложении Steam
+- работает с несколькими ботами сразу (имена ботов как в других командах ASF)
 
-For cloning your git repository, use `git clone --recursive` option in order to pull ASF reference along with your plugin, which you'll require during compilation. See **[git submodules](https://git-scm.com/book/en/v2/Git-Tools-Submodules)** for more info.
+### Установка
 
-After using the template and cloning git repo, assuming you have everything required as specified in **[compilation](https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Compilation)** page on our wiki, try to build your project with `dotnet build MyAwesomePlugin`, it should succeed without any issues, which means you're all set.
+1. Скачай `MZLMarket.zip` на странице [Releases](../../releases).
+2. Положи `MZLMarket.dll` в папку `plugins` у ASF.
+3. Перезапусти ASF. Через несколько секунд после старта появится блок с версией плагина.
 
-In theory, you don't need to do anything special further, just edit **[`MyAwesomePlugin/MyAwesomePlugin.cs`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/MyAwesomePlugin/MyAwesomePlugin.cs)** file and get going with your plugin logic. However, there are some things we recommend on doing in addition to above steps, and some we highlight as a possibility in case you'd be interested in them. It's now up to you what you want to do next.
+### Команды
 
----
+```
+sell [бот] <тип> [цена] [dry]
+MHELP (или MH)  - справка
+```
 
-## What's included
+| Тип     | Что продаётся                                      |
+|---------|----------------------------------------------------|
+| `cards` | карточки                                           |
+| `foil`  | металлические карточки                                 |
+| `bg`    | фоны профиля                                       |
+| `all`   | все предметы, которые можно обменять и продать     |
 
-- Sample `MyAwesomePlugin` ASF plugin project with `ArchiSteamFarm` reference in git subtree.
-- Project structure supporting `IGitHubPluginUpdates` ASF interface, allowing for convenient plugin updates.
-- Seamless hook into the ASF build process, which simplifies the project structure, as you effectively inherit the default settings official ASF projects are built with. Of course, free to override.
-- GitHub actions CI script, which verifies whether your project is possible to build. You can easily enhance it with unit tests when/if you'll have any.
-- GitHub actions publish script, heavily inspired by ASF build process. Publish script allows you to `git tag` and `git push` selected tag, while CI will build, pack, create release on GitHub and upload the resulting artifacts, automatically.
-- GitHub actions ASF reference update script, which by default runs every day and ensures that your git submodule is tracking latest ASF (stable) release. Please note that this is a reference update only, the actual commit your plugin is built against is developer's responsibility not covered by this action, as it requires actual testing and verification. Because of that, commit created through this workflow can't possibly create any kind of build regression, it's a helper for you to more easily track latest ASF stable release.
-- Configuration file for **[Renovate](https://github.com/renovatebot/renovate)** bot, which you can optionally decide to use. Using renovate, apart from bumping your library dependencies, can also cover bumping ASF commit that your plugin is built against, which together with above workflow will ensure that you're effectively tracking latest ASF (stable) release.
-- Code style that matches the one we use at ASF, feel free to modify it to suit you.
-- Other misc files for integration with `git` and GitHub.
+| Цена    | Значение                                                   |
+|---------|------------------------------------------------------------|
+| `-N`    | на N копеек ниже минимального лота, например `-1`, `-5`    |
+| `+N`    | на N копеек выше минимального лота                         |
+| `-N%`   | на N процентов ниже минимального лота, например `-10%`     |
+| `0`     | вровень с минимальным лотом                                |
+| `5.50`  | фиксированная цена, как она видна на площадке              |
 
----
+Цена по умолчанию `-1`. Если бот не указан, берётся тот, кому пришла команда.
 
-## Recommended steps
+Примеры:
 
-Here we list steps that are **not mandatory**, but worthy to consider after using this repo as a template. While we'd recommend to cover all of those, it's totally alright if you don't. We ordered those according to our recommended priority.
+```
+sell cards
+sell MyBot cards -5
+sell MyBot foil -10%
+sell MyBot all 5.50 dry
+```
 
-- We recommend to start from our intuitive **[`tools/rename.sh`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/tools/rename.sh)** script, which you can call using your favourite POSIX sh compliant shell (such as bash). It's also compatible with WSL. The script will allow you to rename `MyAwesomePlugin` as well as all other references you might be interested in before starting to add features.
-- If you want to use automatic plugin updates, ensure **[`RepositoryName`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/MyAwesomePlugin/MyAwesomePlugin.cs#L13)** property matches your target repo, this is covered by default in our **[`rename.sh`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/tools/rename.sh)** script, so you shouldn't need to do that manually if you followed above recommendation. If you want to opt out of that feature, replace **[`IGitHubPluginUpdates`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/MyAwesomePlugin/MyAwesomePlugin.cs#L11)** interface back to its base `IPlugin` one, and remove **[`RepositoryName`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/MyAwesomePlugin/MyAwesomePlugin.cs#L13)** property instead.
-- Choose license based on which you want to share your work. If you'd like to use the same one we do, so Apache 2.0, then you don't need to do anything as the plugin template comes with it. If you'd like to use different one, remove **[`LICENSE.txt`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/LICENSE.txt)** file and provide your own. If you've decided to use different license, it's probably also a good idea to update `PackageLicenseExpression` in **[`Directory.Build.props`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/Directory.Build.props#L16)**.
-- Change this **[`README.md`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/README.md)** in any way you want to. You can check **[ASF's README](https://github.com/JustArchiNET/ArchiSteamFarm/blob/main/README.md)** for some inspiration. We recommend at least a short description of what your plugin can do. Updating `<Description>` in **[`Directory.Build.props`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/Directory.Build.props#L14)** also sounds like a good idea.
-- Fill **[`SUPPORT.md`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/.github/SUPPORT.md)** file, so your users can learn where they can ask for help in regards to your plugin.
-- Fill **[`SECURITY.md`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/.github/SECURITY.md)** file, so your users can learn where they should report critical security issues in regards to your plugin.
-- If you want to use **[Renovate bot](https://github.com/renovatebot/renovate)** like we do, we recommend to modify the `:reviewer()` block in our **[`renovate.json5`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/.github/renovate.json5#L12)** config file and putting your own GitHub username there. This is also covered by default in our **[`rename.sh`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/tools/rename.sh)** script, so you shouldn't need to do that manually if you followed above recommendation. Proper `reviewer` will allow Renovate bot to assign pending PRs to you so you can take a look at them.
-- Provide your own **[`CODE_OF_CONDUCT.md`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/.github/CODE_OF_CONDUCT.md#reporting-an-issue)** if you'd like to. If you're fine with ours, you can simply replace `TODO@example.com` e-mail with your own.
-- Provide your own **[`FUNDING.yml`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/.github/FUNDING.yml)** if you'd like to. By default the template comes with the funding available for the main ASF project, which you're free to keep, remove, or replace with your own.
+Нужен доступ Master к боту.
 
----
+### Как считается цена
 
-## Worth mentioning
+1. Плагин спрашивает у Steam минимальную цену лота (сколько платит покупатель) в валюте кошелька бота.
+2. Из неё и твоего отступа (или фиксированной цены) получается целевая цена; ниже минимума площадки она не опускается, а если минимальный лот уже на минимуме, предмет выставляется по той же цене.
+3. Плагин подбирает наибольшую сумму «на руки», при которой покупатель заплатит не больше целевой цены, по правилам комиссий Steam, и выставляет предмет с этой суммой.
 
-Here we list things that do not require your immediate attention, but we consider worthy to know.
+### Известные ограничения
 
-### Compilation
+- **Валюты.** Минимальная комиссия проверена только для российских рублей (0,83 ₽, декабрь 2026). Для других валют берётся минимум 1 цент, что может быть неточным. Всегда запускай `dry` и сверяй с окном продажи в Steam. Отчёты по другим валютам приветствуются.
+- **Моментальная продажа** (в самую высокую заявку на покупку) пока не реализована.
+- **Лимиты Steam** на запросы цен. Плагин делает паузы, кэширует цены на 10 минут, а при ответе «слишком много запросов» ждёт и затем останавливается с сообщением. Большие инвентари продаются небыстро.
+- **Подтверждения.** Автоподтверждение работает только если у бота есть 2FA в ASF. Иначе подтверждай в приложении Steam сразу после выставления: цены меняются, и залежавшийся лот может продаться ниже рынка.
+- **Язык.** Большинство сообщений пока на русском.
+- **Совместимость.** Проверено на ASF V7.0.0.12, .NET 11, Windows x64. Плагины собираются под конкретную версию ASF; если видишь `MissingMethodException`, скорее всего, версия ASF другая, открой issue и укажи её.
 
-Simply execute `dotnet build MyAwesomePlugin` and find your binaries in `MyAwesomePlugin/bin` folder, which you can drag to ASF's `plugins` folder. Keep in mind however that your plugin build created this way is based on existence of your .NET SDK and might not work on other machines or other SDK versions - for creating actual package with your plugin use `dotnet publish MyAwesomePlugin -c Release -o out` command instead, which will create a more general, packaged version in `out` directory. Likewise, use `-c Debug` if for some reason you'd like more general `Debug` build instead.
+### Отказ от ответственности
 
-### Library references
+Выставление предметов на площадку нельзя отменить задним числом, плагин поставляется как есть, используй на свой риск. Проект не связан с Valve и ArchiSteamFarm.
 
-Our plugin template uses centrally-managed packages. Simply add a `PackageVersion` reference below our `Import` clause in **[`Directory.Packages.props`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/Directory.Packages.props#L2)**. Afterwards add a `PackageReference` to your **[`MyAwesomePlugin.csproj`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/MyAwesomePlugin/MyAwesomePlugin.csproj#L6-L10)** as usual, but without specifying a version (which we've just specified in `Directory.Packages.props` instead).
+### Планы
 
-Using centrally-managed NuGet packages is crucial in regards to integration with library versions used in the ASF submodule, especially the `System.Composition.AttributedModel` which your plugin should always have in the ASF matching version. This also means that you don't have to (and actually shouldn't) specify versions for all of the libraries that ASF defines on its own in **[`Directory.Packages.props`](https://github.com/JustArchiNET/ArchiSteamFarm/blob/main/Directory.Packages.props)** (that you conveniently inherit from).
+- моментальная продажа
+- сообщения на английском
+- определение комиссий у Steam для любой валюты
+- управление лотами (показать, снять, переоценить)
+- нижний порог цены
+- автопродажа после фарма
 
-### Renaming `MyAwesomePlugin`
+### Лицензия
 
-If you followed our recommendation above, you should be already done with renaming. However, if for any reason you'd prefer to rename manually, we've tried to keep the minimum amount of references, and we're listing here all of the places you should keep in mind:
-- **[`MyAwesomePlugin.csproj`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/MyAwesomePlugin/MyAwesomePlugin.csproj)**, renaming should be enough.
-- **[`MyAwesomePlugin.cs`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/MyAwesomePlugin/MyAwesomePlugin.cs#L7-L14)**, rename along with `RepositoryName` property, `MyAwesomePlugin` class name and included references to it.
-- **[`MyAwesomePlugin`](https://github.com/JustArchiNET/ASF-PluginTemplate/tree/main/MyAwesomePlugin)** directory, which holds above files.
-- **[`MyAwesomePlugin.slnx`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/MyAwesomePlugin.slnx#L10)**, along with the update of `MyAwesomePlugin` reference in the `slnx` file.
-- **[`MyAwesomePlugin.slnx.DotSettings`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/MyAwesomePlugin.slnx.DotSettings)**, renaming to match the `slnx` file above should be enough.
-- **[`Directory.Build.props`](https://github.com/JustArchiNET/ASF-PluginTemplate/blob/main/Directory.Build.props#L5)**, in particular `<PluginName>MyAwesomePlugin</PluginName>` line.
+Apache License 2.0, см. [LICENSE.txt](LICENSE.txt).
 
-Nothing else should be required to the best of our knowledge.
+### Поддержка
 
-### Need help?
-
-Feel free to ask in one of our **[support channels](https://github.com/JustArchiNET/ArchiSteamFarm/blob/main/.github/SUPPORT.md)**, where we'll be happy to offer you a helpful hand 😎.
+Telegram: https://t.me/mzlka  
+Поддержать проект: https://dalink.to/mazilka
